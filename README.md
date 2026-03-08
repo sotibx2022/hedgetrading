@@ -1,0 +1,1 @@
+I’m interested in hedge trading, especially on Binance. While studying hedging strategies in Binance Futures, I built this project to calculate leverage, margin, profit, and loss to better understand risk management. This project was generated with the help of AI to support learning before real trading.
