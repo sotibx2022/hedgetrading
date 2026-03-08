@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Crypto Leverage PnL Calculator</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#0f172a;
+    color:white;
+    padding:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+h2{
+    text-align:center;
+    margin-bottom:30px;
+}
+.card{
+    background:#1e293b;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+input{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    margin-bottom:10px;
+    border-radius:5px;
+    border:none;
+}
+label{
+    font-size:14px;
+}
+button{
+    width:100%;
+    padding:12px;
+    background:#22c55e;
+    color:white;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+}
+button:hover{
+    background:#16a34a;
+}
+.result{
+    margin-top:10px;
+    padding:10px;
+    background:#0f172a;
+    border-radius:8px;
+}
+.green{ color:#22c55e; }
+.red{ color:#ef4444; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>BTC Long + ETH Short Leverage Calculator</h2>
+
+<div class="card">
+<h3>BTC LONG</h3>
+
+<label>Entry Price</label>
+<input type="number" id="btcEntry">
+
+<label>Current Price</label>
+<input type="number" id="btcCurrent">
+
+<label>Margin (USDT)</label>
+<input type="number" id="btcMargin">
+
+<label>Leverage (e.g. 10, 20, 50)</label>
+<input type="number" id="btcLeverage">
+
+<div class="result" id="btcResult"></div>
+</div>
+
+<div class="card">
+<h3>ETH SHORT</h3>
+
+<label>Entry Price</label>
+<input type="number" id="ethEntry">
+
+<label>Current Price</label>
+<input type="number" id="ethCurrent">
+
+<label>Margin (USDT)</label>
+<input type="number" id="ethMargin">
+
+<label>Leverage</label>
+<input type="number" id="ethLeverage">
+
+<div class="result" id="ethResult"></div>
+</div>
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="card">
+<h3>Overall Result</h3>
+<div id="overallResult"></div>
+</div>
+
+</div>
+
+<script>
+function calculate(){
+
+    // BTC LONG
+    let btcEntry = parseFloat(document.getElementById("btcEntry").value);
+    let btcCurrent = parseFloat(document.getElementById("btcCurrent").value);
+    let btcMargin = parseFloat(document.getElementById("btcMargin").value);
+    let btcLeverage = parseFloat(document.getElementById("btcLeverage").value);
+
+    let btcPosition = btcMargin * btcLeverage;
+    let btcPnl = btcPosition * (btcCurrent - btcEntry) / btcEntry;
+    let btcROI = (btcPnl / btcMargin) * 100;
+    let btcLiq = btcEntry * (1 - (1/btcLeverage));
+
+    // ETH SHORT
+    let ethEntry = parseFloat(document.getElementById("ethEntry").value);
+    let ethCurrent = parseFloat(document.getElementById("ethCurrent").value);
+    let ethMargin = parseFloat(document.getElementById("ethMargin").value);
+    let ethLeverage = parseFloat(document.getElementById("ethLeverage").value);
+
+    let ethPosition = ethMargin * ethLeverage;
+    let ethPnl = ethPosition * (ethEntry - ethCurrent) / ethEntry;
+    let ethROI = (ethPnl / ethMargin) * 100;
+    let ethLiq = ethEntry * (1 + (1/ethLeverage));
+
+    // Display BTC
+    document.getElementById("btcResult").innerHTML = `
+        Position Size: $${btcPosition.toFixed(2)} <br>
+        PnL: <span class="${btcPnl>=0?'green':'red'}">$${btcPnl.toFixed(2)}</span> <br>
+        ROI: ${btcROI.toFixed(2)}% <br>
+        Liquidation Price: $${btcLiq.toFixed(2)}
+    `;
+
+    // Display ETH
+    document.getElementById("ethResult").innerHTML = `
+        Position Size: $${ethPosition.toFixed(2)} <br>
+        PnL: <span class="${ethPnl>=0?'green':'red'}">$${ethPnl.toFixed(2)}</span> <br>
+        ROI: ${ethROI.toFixed(2)}% <br>
+        Liquidation Price: $${ethLiq.toFixed(2)}
+    `;
+
+    // Overall
+    let totalPnl = btcPnl + ethPnl;
+    let totalMargin = btcMargin + ethMargin;
+    let totalROI = (totalPnl / totalMargin) * 100;
+
+    document.getElementById("overallResult").innerHTML = `
+        Total Margin: $${totalMargin.toFixed(2)} <br>
+        Total PnL: <span class="${totalPnl>=0?'green':'red'}">$${totalPnl.toFixed(2)}</span> <br>
+        Overall ROI: ${totalROI.toFixed(2)}%
+    `;
+}
+</script>
+
+</body>
+</html>
